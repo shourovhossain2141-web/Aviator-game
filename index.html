@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shourov Aviator Pro Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      background: #0b0f1a;
+      font-family: Arial, sans-serif;
+      color: white;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      text-align: center;
+      padding: 12px;
+      font-size: 22px;
+      font-weight: bold;
+      background: #111827;
+      color: #ff4747;
+    }
+
+    .game-area {
+      position: relative;
+      height: 65vh;
+      background: radial-gradient(circle at bottom left, #1a1f35, #0b0f1a);
+      overflow: hidden;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .multiplier {
+      position: absolute;
+      top: 35%;
+      width: 100%;
+      text-align: center;
+      font-size: 64px;
+      color: #ff3b3b;
+      font-weight: bold;
+      text-shadow: 0 0 20px red;
+    }
+
+    .plane {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      font-size: 38px;
+    }
+
+    .controls {
+      background: #111827;
+      padding: 10px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .bet-box {
+      background: #1f2937;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    button {
+      background: #ff3b3b;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .players {
+      height: 20vh;
+      overflow-y: auto;
+      background: #0f172a;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    .glow {
+      animation: glow 1s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px red; }
+      to { text-shadow: 0 0 25px orange; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">✈️ SHOUROV AVIATOR PRO DEMO</div>
+
+<div class="game-area">
+  <canvas id="graph"></canvas>
+  <div class="multiplier glow" id="multi">1.00x</div>
+  <div class="plane" id="plane">✈️</div>
+</div>
+
+<div class="controls">
+  <div class="bet-box">
+    Bet: <input type="number" value="10" style="width:60px">  
+    <button>BET</button>
+  </div>
+  <div class="bet-box">
+    Auto Cashout: <input type="number" value="2" style="width:60px">  
+  </div>
+</div>
+
+<div class="players" id="players"></div>
+
+<audio id="tick" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+let multiplier = 1;
+let canvas = document.getElementById("graph");
+let ctx = canvas.getContext("2d");
+let multiText = document.getElementById("multi");
+let plane = document.getElementById("plane");
+let players = document.getElementById("players");
+let tickSound = document.getElementById("tick");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight * 0.65;
+
+let x = 0;
+let y = canvas.height;
+
+function drawGraph() {
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "red";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  x += 5;
+  y -= multiplier * 0.5;
+  ctx.lineTo(x, y);
+  ctx.stroke();
+}
+
+function addPlayer(mult) {
+  let names = ["Rahim","Kamal","Sumon","Nadim","Sohan","Rafi"];
+  let name = names[Math.floor(Math.random()*names.length)];
+  let div = document.createElement("div");
+  div.innerText = name + " cashed out at " + mult.toFixed(2) + "x";
+  players.prepend(div);
+}
+
+function startRound() {
+  multiplier = 1;
+  x = 0;
+  y = canvas.height;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  multiText.innerText = "1.00x";
+  let crash = (Math.random()*5+1).toFixed(2);
+
+  let interval = setInterval(()=>{
+    multiplier += 0.05;
+    multiText.innerText = multiplier.toFixed(2)+"x";
+    plane.style.transform = `translate(${multiplier*15}px, -${multiplier*8}px)`;
+    drawGraph();
+    tickSound.play();
+
+    if(Math.random()<0.05) addPlayer(multiplier);
+
+    if(multiplier >= crash){
+      clearInterval(interval);
+      multiText.innerText = "FLEW AWAY!";
+      setTimeout(startRound,3000);
+    }
+  },100);
+}
+
+setTimeout(startRound,2000);
+</script>
+
+</body>
+  </html>
